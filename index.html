@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Mini AI Chatbot</title>
+  <style>
+    body { font-family: sans-serif; margin: 2em; }
+    #chat { border: 1px solid #ccc; padding: 1em; height: 200px; overflow-y: auto; }
+    .msg { margin: 0.5em 0; }
+    .user { text-align: right; }
+    .bot { text-align: left; }
+  </style>
+</head>
+<body>
+  <div id="chat"></div>
+  <input type="text" id="in" placeholder="Say something…" autofocus>
+  <button id="go">Send</button>
+
+  <script>
+    const chat = document.getElementById("chat"),
+          inp = document.getElementById("in"),
+          btn = document.getElementById("go");
+
+    function add(msg, who) {
+      const div = document.createElement("div");
+      div.textContent = msg;
+      div.className = "msg " + who;
+      chat.appendChild(div);
+      chat.scrollTop = chat.scrollHeight;
+    }
+
+    btn.onclick = async () => {
+      const text = inp.value.trim();
+      if (!text) return;
+      add(text, "user");
+      inp.value = "";
+      add("...", "bot");
+      try {
+        const res = await fetch("/chat", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ message: text })
+        });
+        const { reply } = await res.json();
+        chat.lastChild.textContent = reply; // replace "..." with real reply
+      } catch (e) {
+        chat.lastChild.textContent = "Error :(";
+      }
+    };
+
+    inp.addEventListener("keydown", e => e.key === "Enter" && btn.click());
+  </script>
+</body>
+</html>
